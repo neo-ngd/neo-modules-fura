@@ -278,7 +278,7 @@ namespace Neo.Plugins
                 if(executionModel.VmState == "HALT")
                 {
                     //通过解析script得到调用了哪些合约哪些方法，从而处理一些特殊数据
-                    list_ScCall = VM.Helper.Script2ScCallModels(applicationExecuted.Transaction.Script.ToArray(), applicationExecuted.Transaction.Hash, applicationExecuted.Transaction.Sender, applicationExecuted.VMState.ToString());
+                    list_ScCall = VM.Helper.Script2ScCallModels(applicationExecuted.Transaction.Script, applicationExecuted.Transaction.Hash, applicationExecuted.Transaction.Sender, applicationExecuted.VMState.ToString());
                 }
             }
             else
