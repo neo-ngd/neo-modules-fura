@@ -38,6 +38,22 @@ namespace Neo.Plugins.VM
 
     public static class Helper
     {
+        /// <summary>
+        /// Returns the raw script bytes. Neo 3.11 exposes a transaction script as <see cref="Script"/>;
+        /// existing callers and MongoDB records still use the byte array.
+        /// </summary>
+        public static byte[] ToRawScript(Script script)
+        {
+            ArgumentNullException.ThrowIfNull(script);
+            ReadOnlyMemory<byte> raw = script;
+            return raw.Span.ToArray();
+        }
+
+        public static List<ScCallModel> Script2ScCallModels(Script script, UInt256 txid, UInt160 sender, string vmstate)
+        {
+            return Script2ScCallModels(ToRawScript(script), txid, sender, vmstate);
+        }
+
         public static List<ScCallModel> Script2ScCallModels(byte[] script, UInt256 txid, UInt160 sender, string vmstate)
         {
             List<ScCallModel> scCalls = new List<ScCallModel>();
