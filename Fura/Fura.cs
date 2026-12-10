@@ -23,6 +23,10 @@ namespace Neo.Plugins
 
         public override string Description => "Analyze the data and store it in MongoDB";
 
+        // Mongo 写入失败不能停节点。OnCommitted 发生在区块提交之后、弹出 HeaderCache 之前，
+        // 异常若按 StopNode 抛出，已落库的区块头会留在缓存里，下一块触发 header.Index == block.Index。
+        protected override UnhandledExceptionPolicy ExceptionPolicy => UnhandledExceptionPolicy.Ignore;
+
         public Fura()
         {
             Blockchain.Committing += OnCommitting;
@@ -123,7 +127,7 @@ namespace Neo.Plugins
                                 else
                                 {
                                     loop = false;
-                                    throw;
+                                    Loger.Error(string.Format("OnPersist------ {0} 高度录入失败，已跳过，节点继续落块。{1}", block.Index, e));
                                 }
                             }
                         }
@@ -176,7 +180,8 @@ namespace Neo.Plugins
                                 }
                                 else
                                 {
-                                    throw;
+                                    loop = false;
+                                    Loger.Error(string.Format("OnCommit------ {0} 高度录入失败，已跳过，节点继续落块。{1}", block.Index, e));
                                 }
                             }
                         }
